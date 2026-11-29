@@ -1,0 +1,31 @@
+# Harness scratch: prompts, session logs, gate logs, verdict drafts. Never committed.
+/harness/work/
+
+# Build outputs
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+*.prof
+coverage.*
+
+# Logs a person redirects into the repository root. A gate would otherwise take
+# them for an agent's work. The harness keeps its own log in harness/work/.
+/*.log
+
+# Local environment
+.env
+.env.*
+/.data/
+/tmp/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Claude Code / OMP local state (project settings and agents stay tracked)
+/.claude/settings.local.json
+/.omp/

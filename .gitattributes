@@ -1,0 +1,25 @@
+# Byte-stable sources on every platform: golden files and gofmt both assume LF.
+* text=auto eol=lf
+
+*.go    text eol=lf
+*.sql   text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.sh    text eol=lf
+*.html  text eol=lf
+*.js    text eol=lf
+*.css   text eol=lf
+*.svg   text eol=lf
+
+# Windows PowerShell 5.1 reads BOM-less scripts as ANSI, so the runner is pure ASCII.
+*.ps1   text eol=lf
+
+# Never normalise test fixtures or binary assets: tests compare them byte for byte.
+**/testdata/** -text
+*.golden -text
+*.ttf   binary
+*.otf   binary
+*.icc   binary
+*.png   binary
+*.pdf   binary
+*.zip   binary
