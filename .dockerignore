@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+.data
+.env
+.env.*
+docs
+harness
+bin
+dist
+tmp
