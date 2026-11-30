@@ -1,5 +1,5 @@
-// Command marigold is the single Marigold binary. Its subcommands are dispatched
-// by run; this phase registers help and version.
+// Command marigold is the single Marigold binary. Its subcommands are registered
+// in commands and dispatched by run.
 package main
 
 import (
@@ -71,6 +71,7 @@ type command struct {
 func commands() []command {
 	return []command{
 		{name: "help", summary: "show this text", run: runHelp},
+		{name: "migrate", summary: "apply, revert or report the database migrations", run: runMigrate},
 		{name: "version", summary: "print the module version and the Go version", run: runVersion},
 	}
 }

@@ -7,10 +7,11 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
-	// The database/sql driver of pgx: Open connects through it.
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 )
 
 // DBTX is the query surface that *sql.DB, *sql.Tx and *sql.Conn share. Repository
@@ -44,5 +45,69 @@ var ErrUnavailable = errors.New("store: database unavailable")
 // joined with ctx.Err() when ctx has ended. The text of either error is constant:
 // it never holds any part of dsn.
 func Open(ctx context.Context, dsn string, o Options) (*sql.DB, error) {
-	panic("harness:stub phase-01")
+	// The driver parses an empty string too, into its defaults.
+	if dsn == "" {
+		return nil, ErrInvalidDSN
+	}
+	config, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		// The driver's error quotes the connection string: it is not kept.
+		return nil, ErrInvalidDSN
+	}
+	if o.SearchPath != "" {
+		// A run-time parameter travels in the start-up packet of every
+		// connection, where it replaces the one the DSN carries.
+		config.RuntimeParams["search_path"] = o.SearchPath
+	}
+
+	db := stdlib.OpenDB(*config)
+	if o.MaxOpenConns > 0 {
+		db.SetMaxOpenConns(o.MaxOpenConns)
+	}
+	if o.MaxIdleConns > 0 {
+		db.SetMaxIdleConns(o.MaxIdleConns)
+	}
+	if o.ConnMaxLifetime > 0 {
+		db.SetConnMaxLifetime(o.ConnMaxLifetime)
+	}
+
+	if err := db.PingContext(ctx); err != nil {
+		// The pool never held a connection that worked; the failed ping is
+		// the error to report.
+		_ = db.Close()
+		return nil, unavailable(ctx, err)
+	}
+	return db, nil
+}
+
+// unavailable returns the error of Open for a ping that failed with cause. What
+// the driver, the network and the server say about a refused session names the
+// host, the user, the database and the parameters of the DSN, so none of it is
+// kept: the text is ErrUnavailable, the SQLSTATE of the server when there is one,
+// and the error of ctx when ctx has ended.
+func unavailable(ctx context.Context, cause error) error {
+	err := ErrUnavailable
+	if state := sqlState(cause); isSQLState(state) {
+		err = fmt.Errorf("%w (SQLSTATE %s)", ErrUnavailable, state)
+	}
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		err = fmt.Errorf("%w: %w", err, ctxErr)
+	}
+	return err
+}
+
+// isSQLState reports whether s has the form of a SQLSTATE: five digits or
+// upper-case letters. The code is the one field of a server's answer that reaches
+// an error of Open, so a server cannot put other text there.
+func isSQLState(s string) bool {
+	if len(s) != 5 {
+		return false
+	}
+	for i := range len(s) {
+		c := s[i]
+		if (c < '0' || c > '9') && (c < 'A' || c > 'Z') {
+			return false
+		}
+	}
+	return true
 }
