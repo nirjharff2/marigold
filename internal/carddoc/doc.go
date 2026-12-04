@@ -5,7 +5,16 @@
 // reads no clock, no environment and no randomness.
 package carddoc
 
-import "errors"
+import (
+	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+)
 
 // MaxDocBytes is the largest input Decode accepts: 1 MiB.
 const MaxDocBytes = 1 << 20
@@ -138,7 +147,42 @@ type CopyBlock struct {
 // but invalid document is a *ValidationError. The document is nil on every
 // error. Decode never panics.
 func Decode(data []byte) (*Doc, error) {
-	panic("harness:stub phase-04")
+	if len(data) > MaxDocBytes {
+		return nil, ErrTooLarge
+	}
+	// A top-level null would decode into the zero document: only an object is
+	// a card.
+	start := 0
+	for start < len(data) && isJSONSpace(data[start]) {
+		start++
+	}
+	if start == len(data) || data[start] != '{' {
+		return nil, fmt.Errorf("%w: not a JSON object at byte %d", ErrDecode, start)
+	}
+	d := new(Doc)
+	if err := json.Unmarshal(data, d, json.RejectUnknownMembers(true)); err != nil {
+		return nil, decodeError(err)
+	}
+	if err := Validate(d); err != nil {
+		return nil, err
+	}
+	return d, nil
+}
+
+func isJSONSpace(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\r'
+}
+
+// decodeError turns a decoder error into ErrDecode with the byte offset only:
+// the decoder's own text quotes member names and values of the input.
+func decodeError(err error) error {
+	if sem, ok := errors.AsType[*json.SemanticError](err); ok {
+		return fmt.Errorf("%w: wrong shape at byte %d", ErrDecode, sem.ByteOffset)
+	}
+	if syn, ok := errors.AsType[*jsontext.SyntacticError](err); ok {
+		return fmt.Errorf("%w: malformed JSON at byte %d", ErrDecode, syn.ByteOffset)
+	}
+	return ErrDecode
 }
 
 // Encode returns the canonical JSON of the document: compact, members in
@@ -147,21 +191,73 @@ func Decode(data []byte) (*Doc, error) {
 // It fails with ErrEncode for a non-finite number or invalid UTF-8 and with
 // ErrNilDoc for a nil receiver.
 func (d *Doc) Encode() ([]byte, error) {
-	panic("harness:stub phase-04")
+	if d == nil {
+		return nil, ErrNilDoc
+	}
+	out, err := json.Marshal(d, json.Deterministic(true))
+	if err != nil {
+		// The encoder's text may quote a string of the document: it is dropped.
+		return nil, ErrEncode
+	}
+	return out, nil
 }
 
 // Clone returns a deep copy that shares no mutable memory with the receiver:
 // maps, slices and the values behind pointers are copied. A nil map stays nil.
 // Clone of a nil receiver is nil.
 func (d *Doc) Clone() *Doc {
-	panic("harness:stub phase-04")
+	if d == nil {
+		return nil
+	}
+	c := *d
+	c.Swatches = maps.Clone(d.Swatches)
+	for key, sw := range c.Swatches {
+		sw.CMYK = clonePtr(sw.CMYK)
+		c.Swatches[key] = sw
+	}
+	c.Styles = maps.Clone(d.Styles)
+	c.Copy = maps.Clone(d.Copy)
+	c.Layers = slices.Clone(d.Layers)
+	for i := range c.Layers {
+		nodes := slices.Clone(c.Layers[i].Nodes)
+		for j := range nodes {
+			n := &nodes[j]
+			n.StyleOver = clonePtr(n.StyleOver)
+			n.AtMM = clonePtr(n.AtMM)
+			n.BoxMM = clonePtr(n.BoxMM)
+			n.Opacity = clonePtr(n.Opacity)
+		}
+		c.Layers[i].Nodes = nodes
+	}
+	return &c
+}
+
+// clonePtr returns a pointer to a copy of *p, or nil for a nil p. It is used
+// for values without inner pointers only.
+func clonePtr[T any](p *T) *T {
+	if p == nil {
+		return nil
+	}
+	v := *p
+	return &v
 }
 
 // Equal reports whether both documents are nil, or both are non-nil, both
 // encode, and their Encode outputs are byte-identical. This is the equality of
 // documents; reflect.DeepEqual is not.
 func (d *Doc) Equal(o *Doc) bool {
-	panic("harness:stub phase-04")
+	if d == nil || o == nil {
+		return d == nil && o == nil
+	}
+	a, err := d.Encode()
+	if err != nil {
+		return false
+	}
+	b, err := o.Encode()
+	if err != nil {
+		return false
+	}
+	return bytes.Equal(a, b)
 }
 
 // Node returns pointers into the document to the first node, in document
@@ -169,12 +265,56 @@ func (d *Doc) Equal(o *Doc) bool {
 // there is none, when id is empty and when the receiver is nil. A layer id is
 // not a node id.
 func (d *Doc) Node(id string) (*Layer, *Node, bool) {
-	panic("harness:stub phase-04")
+	if d == nil || id == "" {
+		return nil, nil, false
+	}
+	for i := range d.Layers {
+		l := &d.Layers[i]
+		for j := range l.Nodes {
+			if l.Nodes[j].ID == id {
+				return l, &l.Nodes[j], true
+			}
+		}
+	}
+	return nil, nil, false
 }
 
 // Slots returns the fact keys of the well-formed {{fact.<key>}} slots of Text
 // in order of appearance, one entry per occurrence. Malformed slots are
 // skipped; Validate reports them as copy.slot.
 func (c CopyBlock) Slots() []FactKey {
-	panic("harness:stub phase-04")
+	keys, _ := scanSlots(c.Text)
+	return keys
+}
+
+// The delimiters of a slot and the prefix of its body.
+const (
+	slotOpen   = "{{"
+	slotClose  = "}}"
+	slotPrefix = "fact."
+)
+
+// scanSlots reads text from left to right. Each "{{" opens an occurrence that
+// runs to the next "}}"; without one it is malformed and scanning stops. The
+// occurrence is a slot when its body is slotPrefix and a well-formed key, and
+// malformed otherwise.
+func scanSlots(text string) (keys []FactKey, malformed bool) {
+	for {
+		open := strings.Index(text, slotOpen)
+		if open < 0 {
+			return keys, malformed
+		}
+		text = text[open+len(slotOpen):]
+		end := strings.Index(text, slotClose)
+		if end < 0 {
+			return keys, true
+		}
+		key, ok := strings.CutPrefix(text[:end], slotPrefix)
+		if ok && validFactKey(key) {
+			keys = append(keys, FactKey(key))
+		} else {
+			malformed = true
+		}
+		text = text[end+len(slotClose):]
+	}
 }
