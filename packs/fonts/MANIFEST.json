@@ -1,0 +1,37 @@
+{
+  "faces": [
+    {
+      "id": "tiro-bangla-regular",
+      "family": "Tiro Bangla",
+      "style": "regular",
+      "file": "tiro-bangla/TiroBangla-Regular.ttf",
+      "sha256": "a763523dc3f90a71962cb8d9400b8f0a86b40b2cb01676f165101a2967127ae4",
+      "scripts": ["Beng", "Latn"],
+      "license": "OFL-1.1",
+      "license_file": "tiro-bangla/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/66f91f10f8e8590367c541bcb5adbe66c933f15f/ofl/tirobangla/TiroBangla-Regular.ttf"
+    },
+    {
+      "id": "cormorant-garamond-regular",
+      "family": "Cormorant Garamond",
+      "style": "regular",
+      "file": "cormorant-garamond/CormorantGaramond-Regular.ttf",
+      "sha256": "3f20a07914c56de160a4057f8fa48ec5372d77edf35c168fe4b0547b66502106",
+      "scripts": ["Latn"],
+      "license": "OFL-1.1",
+      "license_file": "cormorant-garamond/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/6a386aadc0a33dd3d810b833d9c5105345cbb0e6/ofl/cormorantgaramond/CormorantGaramond-Regular.ttf"
+    },
+    {
+      "id": "cormorant-garamond-italic",
+      "family": "Cormorant Garamond",
+      "style": "italic",
+      "file": "cormorant-garamond/CormorantGaramond-Italic.ttf",
+      "sha256": "50fccbdc299c232d25dd66868a2a2b55fd0e85d6238a58638986c5f66deca1bf",
+      "scripts": ["Latn"],
+      "license": "OFL-1.1",
+      "license_file": "cormorant-garamond/OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/6a386aadc0a33dd3d810b833d9c5105345cbb0e6/ofl/cormorantgaramond/CormorantGaramond-Italic.ttf"
+    }
+  ]
+}
