@@ -1,0 +1,35 @@
+{
+  "id": "card_0192f3a1",
+  "version": 14,
+  "size":   { "w_mm": 127, "h_mm": 178, "bleed_mm": 3, "safe_mm": 5 },
+  "locale": { "lang": "bn", "script": "Beng", "dir": "ltr" },
+  "swatches": {
+    "ink":   { "cmyk": [22, 100, 88, 28] },
+    "paper": { "cmyk": [0, 3, 10, 0] },
+    "foil":  { "spot": "GoldFoil", "preview": "#C9A227" }
+  },
+  "styles": {
+    "invocation": { "font": "noto-serif-bengali-regular", "size_pt": 11, "align": "center", "fill": "ink" },
+    "body":       { "font": "noto-serif-bengali-regular", "size_pt": 9, "align": "center", "leading": 1.4, "fill": "ink" },
+    "names":      { "font": "noto-serif-bengali-bold", "size_pt": 28, "align": "center", "tracking_em": 0.02, "fill": "foil" }
+  },
+  "copy": {
+    "invocation":  { "text": "With the blessings of our elders", "lang": "en", "approved": true },
+    "invite_line": { "text": "{{fact.bride}} and {{fact.groom}} request the pleasure of your company", "lang": "en", "approved": true }
+  },
+  "facts_sha256": "3367b0b4b3298c24ab01b9e04082a4b49f9e19fda633f0dadfba3dcfb83cc6ee",
+  "layers": [
+    { "id": "L2", "plate": "process", "name": "border", "nodes": [
+      { "id": "n4", "type": "asset", "ref": "asset:alpona-frame-07",
+        "box_mm": [8, 8, 111, 162], "fill": "ink" }
+    ]},
+    { "id": "L4", "plate": "process", "name": "text", "nodes": [
+      { "id": "n9",  "type": "text", "copy": "copy.invocation",  "style": "invocation", "at_mm": [63.5, 24] },
+      { "id": "n11", "type": "text", "copy": "copy.invite_line", "style": "body",       "at_mm": [63.5, 128] }
+    ]},
+    { "id": "L5", "plate": "foil", "name": "foil", "nodes": [
+      { "id": "n12", "type": "text", "bind": "fact:bride", "style": "names", "at_mm": [63.5, 104] },
+      { "id": "n13", "type": "text", "bind": "fact:groom", "style": "names", "at_mm": [63.5, 116] }
+    ]}
+  ]
+}
