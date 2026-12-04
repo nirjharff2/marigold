@@ -1,0 +1,9 @@
+{
+  "card": "card_0192f3a1",
+  "base_version": 14,
+  "ops": [
+    { "op": "update", "node": "n12", "set": { "style.size_pt": 30, "at_mm": [63.5, 102] } },
+    { "op": "move",   "node": "n4",  "to_layer": "L5" }
+  ],
+  "reason": "names crowd the inner border; border moves to the foil plate"
+}
