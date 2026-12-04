@@ -73,6 +73,7 @@ func commands() []command {
 		{name: "help", summary: "show this text", run: runHelp},
 		{name: "migrate", summary: "apply, revert or report the database migrations", run: runMigrate},
 		{name: "version", summary: "print the module version and the Go version", run: runVersion},
+		{name: "worker", summary: "run the job worker and the outbox relay", run: runWorker},
 	}
 }
 
