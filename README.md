@@ -1,5 +1,9 @@
 # Marigold
 
+[![ci](https://github.com/nirjharff2/marigold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nirjharff2/marigold/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Go](https://img.shields.io/badge/go-1.27-00ADD8.svg)](go.mod)
+
 An AI design studio for wedding invitation cards, written in Go.
 
 A card is a typed document (CardDoc), not a picture. The model proposes typed
@@ -78,11 +82,18 @@ the network.
 
 ## Contributing
 
-`CLAUDE.md` holds the engineering rules: the dependency budget, package
-layering, domain invariants and Go idioms. Read it before sending a change.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it
+covers the engineering rules in [`CLAUDE.md`](CLAUDE.md), commit conventions
+and the Developer Certificate of Origin sign-off every commit needs.
+
+- Questions and ideas: [Discussions](https://github.com/nirjharff2/marigold/discussions)
+- Bugs and feature requests: [Issues](https://github.com/nirjharff2/marigold/issues)
+- Vulnerabilities: [SECURITY.md](SECURITY.md), never a public issue
+- Conduct: [Code of Conduct](CODE_OF_CONDUCT.md)
+- Changes: [CHANGELOG.md](CHANGELOG.md)
 
 ## Licence
 
-Code: [Apache License 2.0](LICENSE).
+Code: [Apache License 2.0](LICENSE); see [NOTICE](NOTICE).
 Bundled fonts in `packs/fonts/` (Cormorant Garamond, Tiro Bangla): SIL Open
 Font License 1.1, see the `OFL.txt` beside each font.

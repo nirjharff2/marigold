@@ -1,0 +1,66 @@
+name: Bug report
+description: Something does not work as documented.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Security problems go through [SECURITY.md](https://github.com/nirjharff2/marigold/blob/main/SECURITY.md), not here.
+        **Do not paste real names, dates, venues, keys or database URLs.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: A clear description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands, requests or a minimal CardDoc. Use made-up data.
+      placeholder: |
+        1. marigold migrate up
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI and configuration
+        - Store and migrations
+        - Queue and worker
+        - HTTP edge and auth
+        - CardDoc and patches
+        - Fonts, shaping and layout
+        - Rendering (SVG, PNG, PDF)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `marigold version`, or the commit you built.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, architecture, PostgreSQL version.
+      placeholder: Ubuntu 24.04 amd64, PostgreSQL 17 + pgvector 0.8
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant log lines. Remove anything personal first.
+      render: text

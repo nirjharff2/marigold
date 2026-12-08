@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/nirjharff2/marigold/security/advisories/new
+    about: Report privately. Never open a public issue for a vulnerability.
+  - name: Questions and ideas
+    url: https://github.com/nirjharff2/marigold/discussions
+    about: Ask questions and discuss ideas before they become issues.

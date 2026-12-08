@@ -1,0 +1,11 @@
+# Code owners are requested for review on every pull request that touches
+# their paths. The last matching pattern wins.
+
+*                   @nirjharff2
+
+# Changes to the design, the rules or the dependency set need the maintainer.
+/docs/              @nirjharff2
+/CLAUDE.md          @nirjharff2
+/go.mod             @nirjharff2
+/go.sum             @nirjharff2
+/.github/           @nirjharff2

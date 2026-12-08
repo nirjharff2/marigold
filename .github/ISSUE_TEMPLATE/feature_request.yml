@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose a new capability or a change in behaviour.
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Behaviour is decided by the blueprint in `docs/index.html`. Say whether your proposal fits it or changes it.
+        Open-ended ideas are welcome in [Discussions](https://github.com/nirjharff2/marigold/discussions) first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The behaviour you want. Include API or CardDoc shapes if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This needs no new third-party dependency
+        - label: I am willing to open a pull request for this
