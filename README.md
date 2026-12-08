@@ -1,10 +1,17 @@
-# Marigold
+<p align="center">
+  <img src=".github/assets/banner.jpg" width="440" alt="Marigold. Design the card at home. Print it down the street. An AI wedding invitation studio.">
+</p>
 
-[![ci](https://github.com/nirjharff2/marigold/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nirjharff2/marigold/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Go](https://img.shields.io/badge/go-1.27-00ADD8.svg)](go.mod)
+<p align="center">
+  <a href="https://github.com/nirjharff2/marigold/actions/workflows/ci.yml"><img src="https://github.com/nirjharff2/marigold/actions/workflows/ci.yml/badge.svg?branch=main" alt="ci"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License: Apache-2.0"></a>
+  <a href="go.mod"><img src="https://img.shields.io/badge/go-1.27-00ADD8.svg" alt="Go 1.27"></a>
+</p>
 
-An AI design studio for wedding invitation cards, written in Go.
+<p align="center">
+  <b>Design the card at home. Print it down the street.</b><br>
+  An AI design studio for wedding invitation cards, written in Go.
+</p>
 
 A card is a typed document (CardDoc), not a picture. The model proposes typed
 patches to that document; names, dates and venues are encrypted facts that a
