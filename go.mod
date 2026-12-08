@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/go-text/typesetting v0.3.5
 	github.com/jackc/pgx/v5 v5.13.0
-	golang.org/x/image v0.23.0
+	golang.org/x/image v0.41.0
 	golang.org/x/text v0.41.0
 	golang.org/x/time v0.16.0
 )
