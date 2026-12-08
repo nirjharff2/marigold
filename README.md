@@ -1,0 +1,88 @@
+# Marigold
+
+An AI design studio for wedding invitation cards, written in Go.
+
+A card is a typed document (CardDoc), not a picture. The model proposes typed
+patches to that document; names, dates and venues are encrypted facts that a
+person confirms and that the document only references. Printing is a
+deterministic compiler: resolve → shape → lay out → outline → display list →
+SVG, PNG and PDF/X-4. Identical input gives identical bytes, and the studio
+keeps working by hand when no model provider is configured.
+
+The full system design is in [`docs/index.html`](docs/index.html).
+
+## Status
+
+Early and under active development. Done so far:
+
+- Module skeleton, CLI, configuration and observability
+- PostgreSQL store: embedded migrations, transactions, blob store
+- Job queue, transactional outbox, idempotency keys, audit log, worker
+- HTTP edge and identity
+- CardDoc schema, validation and fact references
+- CardDoc patch engine
+- Font loading, text shaping and layout (Latin and Bangla)
+
+Next: display list with SVG and PNG back ends, the studio API, a hand-made
+template pack and editor, then the model, the agent graph and press export.
+
+## Requirements
+
+- Go 1.27
+- PostgreSQL with the `pgvector` extension
+
+Dependencies are deliberately few: the standard library, `golang.org/x/*`,
+`github.com/jackc/pgx/v5` and `github.com/go-text/typesetting`.
+
+## Build and run
+
+```sh
+go build -o bin/marigold ./cmd/marigold
+
+export MARIGOLD_DATABASE_URL=postgres://user:pass@localhost:5432/marigold
+export MARIGOLD_FACT_KEY=$(head -c 32 /dev/urandom | base64)
+
+bin/marigold migrate up
+bin/marigold serve -all    # HTTP server plus worker and outbox relay
+```
+
+| Command | Purpose |
+|---|---|
+| `marigold migrate up \| down [-steps N] \| version` | apply, revert or report migrations |
+| `marigold serve [-all]` | HTTP server; `-all` also runs the worker and relay |
+| `marigold worker` | job worker and outbox relay |
+| `marigold version` | module and Go version |
+
+| Variable | Default |
+|---|---|
+| `MARIGOLD_ADDR` | `:8080` |
+| `MARIGOLD_DATABASE_URL` | none; `postgres://` or `postgresql://` URL |
+| `MARIGOLD_FACT_KEY` | none; standard base64 of exactly 32 bytes |
+| `MARIGOLD_BLOB_DIR` | `.data/blobs` |
+| `MARIGOLD_LOG_LEVEL` | `info` (`debug`, `info`, `warn`, `error`) |
+| `MARIGOLD_LOG_FORMAT` | `json` (`json`, `text`) |
+| `MARIGOLD_SHUTDOWN_GRACE` | `20s` |
+
+A container image builds from the `Dockerfile` (distroless, static binary).
+
+## Tests
+
+```sh
+go vet ./...
+go test -race ./...
+```
+
+Database tests run against `MARIGOLD_TEST_DSN`, each in a private schema; set
+`MARIGOLD_REQUIRE_DB` to fail instead of skip when it is unset. No test reaches
+the network.
+
+## Contributing
+
+`CLAUDE.md` holds the engineering rules: the dependency budget, package
+layering, domain invariants and Go idioms. Read it before sending a change.
+
+## Licence
+
+Code: [Apache License 2.0](LICENSE).
+Bundled fonts in `packs/fonts/` (Cormorant Garamond, Tiro Bangla): SIL Open
+Font License 1.1, see the `OFL.txt` beside each font.
