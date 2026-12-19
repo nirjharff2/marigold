@@ -57,12 +57,38 @@ bin/marigold migrate up
 bin/marigold serve -all    # HTTP server plus worker and outbox relay
 ```
 
+### CLI usage
+
+After building the binary, you can check the available commands and version
+without configuring a database:
+
+```sh
+bin/marigold --help
+bin/marigold serve -h
+bin/marigold version
+```
+
 | Command | Purpose |
 |---|---|
+| `marigold help` | list commands (aliases: `-h`, `-help`, `--help`) |
 | `marigold migrate up \| down [-steps N] \| version` | apply, revert or report migrations |
 | `marigold serve [-all]` | HTTP server; `-all` also runs the worker and relay |
 | `marigold worker` | job worker and outbox relay |
 | `marigold version` | module and Go version |
+
+To run the HTTP server and background jobs separately, start
+`bin/marigold serve` in one terminal and `bin/marigold worker` in another.
+Use the same configuration in both terminals.
+
+Help and usage messages go to stderr. The `version` command writes to stdout.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Success, including a help request |
+| `1` | Runtime failure |
+| `2` | Usage error, such as an unknown command or invalid flag |
+
+### Environment variables
 
 | Variable | Default |
 |---|---|
